@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contador de Puntos - Marcador Multiequipo Interactivo</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Lleva el conteo de puntos de tus juegos y equipos con este marcador premium interactivo. Define metas de puntaje, colores aleatorios y controla el marcador.">
+  <meta name="keywords" content="contador de puntos, marcador de equipos, llevar puntaje, contador de juegos, marcador interactivo">
+  <meta name="author" content="Antigravity Coding Assistant">
+  
+  <!-- Link a la hoja de estilos -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Lienzo para animación de Confeti de Victoria -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Efecto de burbujas/blobs decorativos en el fondo -->
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-layout">
+    
+    <!-- Menú Lateral (Sidebar) -->
+    <aside class="sidebar" aria-label="Menú de configuración de la partida">
+      <div class="brand-section">
+        <div class="logo-icon" aria-hidden="true">📊</div>
+        <div class="brand-title-wrapper">
+          <h1>Contador</h1>
+          <p>Marcador de puntos interactivo</p>
+        </div>
+      </div>
+
+      <!-- Configuración del Modo de Juego -->
+      <div class="sidebar-section">
+        <h2 class="section-title">Modo de Juego</h2>
+        
+        <div class="mode-options">
+          <!-- Opción Sin Límite -->
+          <label class="mode-option" for="mode-no-limit">
+            <input type="radio" id="mode-no-limit" name="game-mode" value="no-limit" checked>
+            <span class="mode-radio-custom"></span>
+            <div class="mode-text-wrapper">
+              <span class="mode-title">Sin límite</span>
+              <span class="mode-desc">Registra puntos de forma infinita</span>
+            </div>
+          </label>
+
+          <!-- Opción Meta de Puntos -->
+          <label class="mode-option" for="mode-target-score">
+            <input type="radio" id="mode-target-score" name="game-mode" value="target-score">
+            <span class="mode-radio-custom"></span>
+            <div class="mode-text-wrapper">
+              <span class="mode-title">Meta de puntos</span>
+              <span class="mode-desc">El primero en llegar a la meta gana</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Campo de Meta de Puntaje (Condicionado por JS/CSS) -->
+      <div class="sidebar-section" id="target-score-container" style="display: none;">
+        <label for="target-score" class="section-title">Meta de Puntos</label>
+        <div class="control-input-wrapper">
+          <input type="number" id="target-score" class="control-input" min="1" value="10">
+        </div>
+      </div>
+
+      <!-- Botones de Acción Global -->
+      <div class="sidebar-actions">
+        <button id="add-team-btn" class="btn btn-primary">
+          <span class="btn-icon">＋</span> Agregar Equipo
+        </button>
+        <button id="reset-scores-btn" class="btn btn-secondary">
+          <span class="btn-icon">🔄</span> Reiniciar Puntos
+        </button>
+      </div>
+
+      <!-- Footer en la barra lateral -->
+      <footer class="sidebar-footer">
+        <span>Contador &bull; Vanilla JS</span>
+      </footer>
+    </aside>
+
+    <!-- Área Principal de Marcadores (Sin Scroll) -->
+    <main class="main-content" aria-label="Marcadores de los equipos">
+      <div class="scoreboard-section" id="scoreboard-grid" aria-label="Marcadores de los equipos">
+        <!-- Tarjetas de equipo dinámicas -->
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Componente Toast de Notificación Transitoria -->
+  <div id="toast" class="toast-notification" role="status" aria-live="polite" aria-hidden="true">
+    <span id="toast-icon" class="toast-icon">ℹ️</span>
+    <span id="toast-message" class="toast-message">Notificación</span>
+  </div>
+
+  <!-- Enlace al Script de Lógica -->
+  <script src="app.js"></script>
+</body>
+</html>
