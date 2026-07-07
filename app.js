@@ -228,6 +228,30 @@ function hexToRgba(hex, alpha) {
 // ==========================================
 // PERSISTENCIA Y LOCALSTORAGE
 // ==========================================
+// Obtiene un color que no esté siendo usado por ningún equipo en el tablero
+function getUnusedColor() {
+  const usedColors = state.teams.map(t => t.color.toLowerCase());
+  const unusedColors = DEFAULT_COLORS.filter(c => !usedColors.includes(c.toLowerCase()));
+  if (unusedColors.length > 0) {
+    return unusedColors[Math.floor(Math.random() * unusedColors.length)];
+  }
+  return DEFAULT_COLORS[Math.floor(Math.random() * DEFAULT_COLORS.length)];
+}
+
+// Asegura que no existan colores duplicados en el estado cargado
+function sanitizeColors() {
+  const used = new Set();
+  state.teams.forEach(team => {
+    let col = team.color ? team.color.toLowerCase() : '';
+    if (!col || used.has(col)) {
+      const unused = DEFAULT_COLORS.find(c => !used.has(c.toLowerCase()));
+      team.color = unused || DEFAULT_COLORS[Math.floor(Math.random() * DEFAULT_COLORS.length)];
+      col = team.color.toLowerCase();
+    }
+    used.add(col);
+  });
+}
+
 function saveState() {
   localStorage.setItem('contador_state_v2', JSON.stringify(state));
 }
@@ -239,6 +263,10 @@ function loadState() {
       state = JSON.parse(saved);
       // Validaciones e integridad
       if (!Array.isArray(state.teams)) state.teams = [];
+      if (state.teams.length > 9) {
+        state.teams = state.teams.slice(0, 9);
+      }
+      sanitizeColors();
       if (state.gameMode !== 'no-limit' && state.gameMode !== 'target-score') state.gameMode = 'no-limit';
       if (typeof state.targetScore !== 'number') state.targetScore = 10;
     } catch (e) {
@@ -276,25 +304,14 @@ function renderScoreboard() {
   if (!grid) return;
 
   // Limpiar tarjetas viejas
-  const existingCards = grid.querySelectorAll('.team-card');
-  existingCards.forEach(card => card.remove());
+  grid.innerHTML = '';
 
   const count = state.teams.length;
 
-  // Aplicar clases de escala dinámicas según la cantidad de equipos
-  grid.className = 'scoreboard-section'; // Limpiar clases anteriores
-  if (count <= 4) {
-    grid.classList.add('size-lg');
-  } else if (count <= 8) {
-    grid.classList.add('size-md');
-  } else {
-    grid.classList.add('size-sm');
-  }
-
-  // Desactivar botón global de añadir equipo en el sidebar si se llega al límite de 10
+  // Desactivar botón global de añadir equipo en el sidebar si se llega al límite de 9
   const addBtn = document.getElementById('add-team-btn');
   if (addBtn) {
-    addBtn.disabled = count >= 10;
+    addBtn.disabled = count >= 9;
   }
 
   // Evaluar líder
@@ -356,6 +373,13 @@ function renderScoreboard() {
 
     grid.appendChild(card);
   });
+
+  // Agregar ranuras vacías estéticas sin botón hasta completar 9
+  for (let i = count; i < 9; i++) {
+    const emptyCard = document.createElement('div');
+    emptyCard.className = 'team-card empty-card-slot';
+    grid.appendChild(emptyCard);
+  }
 
   // Verificar la condición de victoria para efectos
   checkVictoryCondition();
@@ -532,8 +556,8 @@ function commitNameChange(teamId, newName) {
 }
 
 function addTeam() {
-  if (state.teams.length >= 10) {
-    showToast("Se ha alcanzado el límite máximo de 10 equipos.");
+  if (state.teams.length >= 9) {
+    showToast("Se ha alcanzado el límite máximo de 9 equipos.");
     return;
   }
 
@@ -541,8 +565,8 @@ function addTeam() {
   const nextNum = state.teams.length + 1;
   const newName = `Equipo ${nextNum}`;
   
-  // Asignar color secuencial o aleatorio del set predefinido
-  const newColor = DEFAULT_COLORS[Math.floor(Math.random() * DEFAULT_COLORS.length)];
+  // Asignar color del set predefinido que no esté duplicado
+  const newColor = getUnusedColor();
 
   state.teams.push({
     id: newId,
